@@ -27,7 +27,7 @@ jobs:
         run: docker run --rm scribe --version
       - name: Build the test image
         run: docker build --target test -t scribe-test .
-      - name: Tests (the full-call test skips: it needs the models)
+      - name: Tests (the full-call test is skipped, as it needs the models)
         run: >
           docker run --rm --init --shm-size 1g --cap-drop ALL --cap-add SYS_CHROOT
           --security-opt no-new-privileges:true --security-opt seccomp=./seccomp.json
