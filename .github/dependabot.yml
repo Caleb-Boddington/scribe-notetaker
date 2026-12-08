@@ -1,0 +1,13 @@
+# Keeps the pins from going stale: Python packages, the base image and the actions used by CI.
+# Each update arrives as a pull request with its new hash or digest, so CI checks it before anything changes.
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /
+    schedule: {interval: weekly}
+  - package-ecosystem: docker
+    directory: /
+    schedule: {interval: weekly}
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: {interval: weekly}

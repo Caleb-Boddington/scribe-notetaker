@@ -1,0 +1,34 @@
+# Builds the image and runs the tests inside it, on every push and pull request and once a week (a Chrome update can
+# break joining). Read-only token, no secrets, nothing is pushed anywhere.
+name: CI
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "17 5 * * 1"
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: compose.yaml is valid and the join service publishes no port
+        run: |
+          : > .env
+          mkdir -p notes
+          docker compose config --quiet
+          if docker compose config | grep -q '^    ports:'; then echo "the service must not publish a port"; exit 1; fi
+      - name: Build the image (fresh base and packages)
+        run: docker build --pull --target final -t scribe .
+      - name: Scribe starts
+        run: docker run --rm scribe --version
+      - name: Build the test image
+        run: docker build --target test -t scribe-test .
+      - name: Tests (the full-call test skips: it needs the models)
+        run: >
+          docker run --rm --init --shm-size 1g --cap-drop ALL --cap-add SYS_CHROOT
+          --security-opt no-new-privileges:true --security-opt seccomp=./seccomp.json
+          scribe-test pytest -p no:cacheprovider -q /app/tests

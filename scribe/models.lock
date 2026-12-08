@@ -1,0 +1,9 @@
+# Model files Scribe downloads, pinned to a Hugging Face commit, with the SHA-256 each file must have.
+# Looked up once by hand on 02/12/2026; nothing fetches an expected hash from the network at install time.
+# A file whose hash does not match is deleted and Scribe stops with a plain message.
+# Columns: kind  name  path-under-the-models-folder  sha256  url
+whisper small whisper-small/config.json b55496ac7940a7ae47d2c01eab40edfd8701feec1229d9cce3b40014383fb828 https://huggingface.co/Systran/faster-whisper-small/resolve/536b0662742c02347bc0e980a01041f333bce120/config.json
+whisper small whisper-small/tokenizer.json fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab https://huggingface.co/Systran/faster-whisper-small/resolve/536b0662742c02347bc0e980a01041f333bce120/tokenizer.json
+whisper small whisper-small/vocabulary.txt 34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913 https://huggingface.co/Systran/faster-whisper-small/resolve/536b0662742c02347bc0e980a01041f333bce120/vocabulary.txt
+whisper small whisper-small/model.bin 3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671 https://huggingface.co/Systran/faster-whisper-small/resolve/536b0662742c02347bc0e980a01041f333bce120/model.bin
+summary Qwen3.5-4B-Q4_K_M.gguf Qwen3.5-4B-Q4_K_M.gguf 00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4 https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/e87f176479d0855a907a41277aca2f8ee7a09523/Qwen3.5-4B-Q4_K_M.gguf

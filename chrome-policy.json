@@ -1,0 +1,10 @@
+{
+  "PasswordManagerEnabled": false,
+  "SyncDisabled": true,
+  "BrowserSignin": 0,
+  "AutofillAddressEnabled": false,
+  "AutofillCreditCardEnabled": false,
+  "MetricsReportingEnabled": false,
+  "AudioCaptureAllowed": false,
+  "VideoCaptureAllowed": false
+}

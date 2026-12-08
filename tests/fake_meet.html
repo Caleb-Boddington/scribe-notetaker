@@ -1,0 +1,110 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Fake meeting page for Scribe's tests</title>
+<!-- Mimics only what Scribe reads: the account name, the join and waiting states, the call controls, the people count,
+     captions and the chat. Behaviour comes from the query string (see conftest.py). -->
+<body>
+<div id="pre">
+  <div data-promo-anchor-id="tile"><div id="acct"></div></div><span id="mv1">more_vert</span><span id="mv2">More options</span>
+  <button id="mic" aria-label="Turn off microphone">Mic</button>
+  <button id="cam" aria-label="Turn off camera">Cam</button>
+  <button id="join">Ask to join</button>
+</div>
+<div id="guest" hidden><input aria-label="Your name" id="gname"></div>
+<div id="noguest" hidden>You can't join this video call</div>
+<div id="blocked" hidden>Verify it's you</div>
+<div id="wait" hidden>Asking to be let in...</div>
+<div id="denied" hidden>Someone denied your request to join</div>
+<div id="call" hidden>
+  <button id="leave" aria-label="Leave call">Leave</button>
+  <button id="people" aria-label="People"><span id="count">2</span></button>
+  <button id="cc" aria-label="Captions and translation">CC</button>
+  <div id="ccmenu" role="dialog" aria-label="Captions and translation" hidden><button id="ccon" aria-label="Turn on captions">Turn on captions</button></div>
+  <button id="chatbtn" aria-label="Chat with everyone">Chat</button>
+  <div id="chatpanel" hidden>
+    <div id="chatlist" data-chat-list></div>
+    <textarea id="chatbox" aria-label="Send a message"></textarea>
+  </div>
+  <div id="caps" role="region" aria-label="Captions" hidden></div>
+</div>
+<div id="ended" hidden>You left the meeting</div>
+<script>
+const q = new URLSearchParams(location.search);
+const $ = (id) => document.getElementById(id);
+const get = (k, d) => (q.has(k) ? q.get(k) : d);
+const mode = get("mode", "ok");
+const state = { mic: true, cam: true };
+const send = (o) => fetch("/event", { method: "POST", body: JSON.stringify(o) });
+
+if (get("redirect")) location.href = get("redirect");
+$("acct").textContent = get("name", "Scribe (recording)");
+const guest = get("guest") || mode === "signedout";
+const noname = () => { for (const id of ["acct", "mv1", "mv2"]) $(id).remove(); };
+if (guest) { noname(); $("guest").hidden = false; }
+if (mode === "noguest") { if ($("acct")) noname(); $("noguest").hidden = false; $("join").remove(); }
+if (get("nocount")) $("people").remove();
+if (mode === "blocked") $("blocked").hidden = false;
+if (get("chat", "on") === "off") $("chatbtn").remove();
+if (get("chat", "on") === "disabled") $("chatbox").disabled = true;
+send({ type: "load", mode });
+
+for (const [id, key, label] of [["mic", "mic", "microphone"], ["cam", "cam", "camera"]]) {
+  $(id).onclick = () => {
+    state[key] = !state[key];
+    $(id).setAttribute("aria-label", "Turn " + (state[key] ? "off " : "on ") + label);
+    send({ type: key, on: state[key] });
+  };
+}
+
+$("join").onclick = () => {
+  send({ type: "join", mic: state.mic, cam: state.cam, name: guest ? $("gname").value : null });
+  $("pre").hidden = true;
+  if (mode === "denied") { $("denied").hidden = false; return; }
+  if (mode === "never") { $("wait").hidden = false; return; }
+  $("wait").hidden = false;
+  setTimeout(admitted, parseFloat(get("admit", "0.4")) * 1000);
+};
+
+function admitted() {
+  $("wait").hidden = true;
+  $("call").hidden = false;
+  send({ type: "admitted" });
+  for (const [t, n] of JSON.parse(get("people", "[[0,2]]"))) setTimeout(() => ($("count").textContent = n), t * 1000);
+  if (get("end")) setTimeout(() => { $("call").remove(); $("ended").hidden = false; }, parseFloat(get("end")) * 1000);
+}
+
+$("leave").onclick = () => { send({ type: "leave" }); $("call").remove(); $("ended").hidden = false; };
+$("chatbtn").onclick = () => ($("chatpanel").hidden = false);
+if (get("chat", "on") !== "off") { /* the panel is reachable by the button only */ }
+$("chatbox").addEventListener("keydown", (e) => {
+  if (e.key !== "Enter") return;
+  e.preventDefault();
+  const text = $("chatbox").value;
+  $("chatbox").value = "";
+  send({ type: "chat", text });
+  if (!window.firstChat) {   // counts keyed to the first chat message, not to page load
+    window.firstChat = true;
+    for (const [t, n] of JSON.parse(get("chatpeople", "[]"))) setTimeout(() => ($("count").textContent = n), t * 1000);
+  }
+  if (get("chat", "on") === "silent") return;   // sent, but never shown in the list
+  const d = document.createElement("div");
+  d.textContent = text;
+  $("chatlist").appendChild(d);
+});
+
+$("cc").onclick = () => ($("ccmenu").hidden = false);
+$("ccon").onclick = () => {
+  $("ccmenu").hidden = true;
+  $("caps").hidden = false;
+  send({ type: "captions" });
+  for (const [t, name, text] of JSON.parse(get("script", "[]"))) {
+    setTimeout(() => {
+      const b = document.createElement("div");
+      b.innerHTML = '<div><img alt="" width="1" height="1" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="></div><div></div><div></div>';
+      b.children[1].textContent = name;
+      b.children[2].textContent = text;
+      $("caps").appendChild(b);
+    }, t * 1000);
+  }
+};
+</script>

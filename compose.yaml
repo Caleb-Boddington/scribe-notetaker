@@ -1,0 +1,35 @@
+# One service. Run it with: docker compose run --rm scribe join --url <meet link> --start <time>
+# (or put MEET_URL and START_AT in .env and run: docker compose up). Signing in is a separate one-off docker run (README).
+services:
+  scribe:
+    build: .
+    image: scribe
+    command: ["join"]
+    env_file: .env
+    init: true
+    shm_size: 1gb
+    cap_drop: [ALL]
+    cap_add: [SYS_CHROOT]   # Chrome's own sandbox needs it; nothing else is added
+    security_opt:
+      - no-new-privileges:true
+      - seccomp=./seccomp.json
+    pids_limit: 512
+    mem_limit: 4g
+    read_only: true
+    tmpfs:
+      - /tmp:size=512m,mode=1777
+    volumes:
+      - scribe-profile:/data/profile
+      - scribe-work:/data/work
+      - scribe-models:/models
+      - ./notes:/data/out
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+volumes:
+  scribe-profile:
+  scribe-work:
+  scribe-models:

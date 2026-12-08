@@ -1,0 +1,17 @@
+# Your settings and anything secret
+.env
+smtp-password*
+secrets/
+
+# Recordings, notes and models
+data/
+notes/
+*.wav
+*.gguf
+*.bin
+
+# Python and editor litter
+__pycache__/
+.pytest_cache/
+.venv/
+.DS_Store
